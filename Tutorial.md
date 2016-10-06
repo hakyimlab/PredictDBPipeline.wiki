@@ -43,7 +43,10 @@ placed in the directory `data/input/annotations/snp_annotation/`.
 
 All of the parameters for building the models are specified in
 `joblogs/example/model_parameters.py`, so there's very little work for
-you to do.  From the `example/` directory run:
+you to do.  Before proceeding though, you may have to change
+file permissions of all scripts to make them executable.
+
+From the `example/` directory run:
 
 ```
 python preprocess_example.py
@@ -55,7 +58,7 @@ R module if you do not have that in your environment by default.
 
 `preprocess_example.py` will take care of all tasks related to splitting
 up the training data and preparing it for the machine learning step of
-the pipeline.
+the pipeline.  It will take a few minutes to complete all tasks.
 
 Next, run:
 
