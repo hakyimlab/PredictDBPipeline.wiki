@@ -128,6 +128,7 @@ $ cp example/model_parameters.py example2/
 $ cp example/post_process.py example2/
 $ cp example/train_models.py example2/
 $ cp example/train_model_by_chr.pbs example2/
+$ cp example/create_model.R example2/
 ```
 
 Go ahead and edit the file `model_parameters.py` and change the variable
