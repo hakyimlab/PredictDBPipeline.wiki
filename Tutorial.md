@@ -111,3 +111,30 @@ is the covariance file, which will exist as its own gzipped text file.
 The sqlite database and the covariance file will exist in the
 directories `data/output/dbs/` and `data/output/allCovariances/` 
 respectively.
+
+#### Specifying your own parameters
+
+Now create a new subdirectory within `joblogs/` with a name of your
+choosing. This will serve as the 'home base' for a different model
+run, where you will specify different parameters like input file names
+or the Elastic Net alpha value.
+
+Copy the files `model_parameters.py`, `post_process.py`,
+`train_models.py`, and `train_model_by_chr.pbs` from the example
+directory into the new directory:
+
+```
+$ cp example/model_parameters.py example2/
+$ cp example/post_process.py example2/
+$ cp example/train_models.py example2/
+$ cp example/train_model_by_chr.pbs example2/
+```
+
+Go ahead and edit the file `model_parameters.py` and change the variable
+`ALPHA` to '1.0' and `WINDOW` to '1e5'. This will change the alpha
+parameter in the Elastic Net models and the size of the window in searching
+for cisEqtls.
+
+We've already preprocessed the input files, so you can go right to
+running the command `python train_models.py`, and follow all remaining
+steps as above.
