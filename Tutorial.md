@@ -1,19 +1,20 @@
 # Tutorial
 
 To illustrate how to use the PredictDB pipeline, we have curated some
-example input files derived from the GEUVADIS consortium. As part of
-this tutorial, you will download a 285MB tar.gz file, decompress
-it (decompresses to about 4GB), and create your own prediction database.
+example input files derived from the GEUVADIS consortium. By the end of
+this tutorial, you will have downloaded a 285MB tar.gz file, decompress
+it (decompresses to about 4GB), and create two of your own prediction
+databases, which can then be used with PrediXcan and MetaXcan.
 
 First, clone the repository into a location where you can submit PBS
-jobs.
+jobs to a computing cluster:
 
 ```
 git clone https://github.com/hakyimlab/PredictDBPipeline
 ```
 
 Then, `cd` into the `joblogs/example/` subdirectory and run the script
-`download_data.sh`
+`download_data.sh`:
 
 ```
 cd PredictDBPipeline/joblogs/example/
@@ -54,7 +55,8 @@ python preprocess_example.py
 
 Please note that this python script, as well as all other python scripts
 in this pipeline use python 2.7.9. You will also likely have to load an
-R module if you do not have that in your environment by default.
+R module (version 3.1.0) if you do not have that in your environment by
+default.
 
 `preprocess_example.py` will take care of all tasks related to splitting
 up the training data and preparing it for the machine learning step of
@@ -91,8 +93,8 @@ python check_job_logs.py example/
 
 This will check the stdout files of each job (which have been set to be
 located within the `joblogs/example/` directory) and do a simple check
-to verify the jobs terminated properly. It is also recommend that you
-inspect the stderr files for any strange behavoir which might have
+to verify the jobs have terminated properly. It is also recommended that
+you inspect the stderr files for any strange behavior which might have
 occurred.
 
 If everything looks ok, you can then cd into the `joblogs/example/`
@@ -112,16 +114,21 @@ The sqlite database and the covariance file will exist in the
 directories `data/output/dbs/` and `data/output/allCovariances/` 
 respectively.
 
+TODO: Explain filtering on significance step.
+
 #### Specifying your own parameters
 
-Now create a new subdirectory within `joblogs/` with a name of your
+Now that you've seen some basic functionality of how this pipeline
+works, you can start to play with the parameters.
+
+First, create a new subdirectory within `joblogs/` with a name of your
 choosing. This will serve as the 'home base' for a different model
 run, where you will specify different parameters like input file names
 or the Elastic Net alpha value.
 
 Copy the files `model_parameters.py`, `post_process.py`,
-`train_models.py`, and `train_model_by_chr.pbs` from the example
-directory into the new directory:
+`train_models.py`, `train_model_by_chr.pbs`, and `create_model.R` from
+the example directory into the new directory:
 
 ```
 $ cp example/model_parameters.py example2/
@@ -133,9 +140,51 @@ $ cp example/create_model.R example2/
 
 Go ahead and edit the file `model_parameters.py` and change the variable
 `ALPHA` to '1.0' and `WINDOW` to '1e5'. This will change the alpha
-parameter in the Elastic Net models and the size of the window in searching
-for cisEqtls.
+parameter in the Elastic Net models and the size of the window in
+searching for cisEqtls.
 
 We've already preprocessed the input files, so you can go right to
 running the command `python train_models.py`, and follow all remaining
 steps as above.
+
+#### Giving your own inputs
+
+If you would like to use your own inputs for this pipeline, get them in
+the correct format, and place them in the proper directory.  Make a new
+subdirectory in `joblogs/` and copy over all scripts as above into it.
+You will also have to copy over the `preprocess_example.py` script.  If
+you are using some of the same input files from previous runs (maybe the
+annotation files), you can edit this script to remove the chunks related
+to preprocessing the applicable files.
+
+To adjust for your own inputs, edit the file `model_parameters.py`.
+Here's a description of the variables to edit:
+
+    - STUDY_NAMES: A list of strings that will be identifiers for each
+    prediction model you are producing. In the example, we were only
+    using geuvadis data, but for GTEx, each entry would be something
+    like 'GTEx_Whole_Blood'.
+    - GENE_ANNOTATION_FN: The name of the gene annotation file. It's
+    assumed that this is a gtf file and it is located correctly.
+    - SNP_ANNOTATION_FN: The name of the SNP annotation file. It's
+    assumed that this is formatted correctly and in the correct
+    location.
+    - GENOTYPE_FNS: A list of strings giving the names of the genotype
+    files. They should be in the same order as the STUDY_NAMES.
+    - EXPRESSION_FNS: A list of strings giving the names of the
+    expression files. They should be in the same order and STUDY_NAMES.
+    - SNPSET: A string giving the name of the snpset you used
+    - ALPHA: A string represention of a float between 0.0 and 1.0.
+    - RSID_LABEL: A string giving the rsid version of the snps used.
+    Should be the name of the 6th column in the snp annotaiton file.
+    - WINDOW: A string representation of a float/integer specifying the
+    search size for snps outside a gene which may influence gene
+    expression.
+
+#### Summary
+
+This tutorial has shown how to use the PredictDB pipeline to generate
+your own prediction models. You can then use these models to predict
+gene expression if you have a person's genotype using PrediXcan, or you
+can use the results of a GWAS to infer PrediXcan's results using our
+method MetaXcan.
