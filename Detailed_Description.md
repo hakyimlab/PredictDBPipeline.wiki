@@ -4,8 +4,8 @@ This repository can be used for creating models for PredictDB with GTEx
 data, which in turn can be used to predict gene expression in 44
 different tissues based on an individual's genotype.  To train the
 models, we used version 6p of the GTEx data and applied 10-fold cross
-validation elastic-net within SNPs that are located within 1mb of the gene as
-features.
+validation elastic-net within SNPs that are located within 1mb of the
+gene as features.
 
 The pipeline takes 4 different sets of inputs (all in the data/inputs/
 directory, possibly in the form of symbolic links), does some
@@ -177,6 +177,14 @@ of the joblogs directory.
 
 ### Running the scripts
 
+#### Control
+
+It is recommended for reproducibility purposes that you create a new
+subdirectory within the joblogs directory everytime you want to run
+the pipeline with a different set of studies or different parameters.
+Some template code is available in the joblogs/example directory for
+how to set up and control a new job.  
+
 #### Setup
 
 Once you have your data in the correct format and have cloned this
@@ -286,7 +294,33 @@ the path to the annotation file, and second argument the file output.
 
 #### Training Models
 
+For a single tissue, and single chromosome, use the command:
 
+```
+Rscript ./create_model.R $study $expr_RDS $geno $gene_annot $snp_annot \
+    $n_k_folds $alpha $out_dir $chrom $snpset $window
+```
+
+where:
+
+    - $study is the identifier you are using for the sqlite database
+    you will eventually build, e.g. the tissue name for GTEx.
+    - $expr_RDS is the path to the expression RDS file for that tissue
+    - $geno is preprocessed genotype file for that chromosome
+    - $gene_annot is the preprocessed gene annotation file.
+    - $snp_annot is the preprocess snp annotation file for that 
+    chromosome
+    - $n_k_folds is the number of folds for cross-validation
+    - $alpha is the mixing parameter for glmnet
+    - $out_dir is the output directory (for our purposes this should
+        be data/intermediate/model_by_chr/)
+    - $chrom is the chromosome number
+    - $snpset is the name of the snpset you used
+    - $window is the size of the search window to look for snps outside
+    of a gene which may impact expression of that gene
+
+As each one of these jobs can take sometime to finish, so you should
+submit these all as jobs to a cluster so they can run concurrently.
 
 Once all of the jobs are finished, inspect the standard out and standard
 error files to check for any funny business.  If successful, the stdout
@@ -321,7 +355,4 @@ interactive R session and run the following:
 
 This will create databases with significant protein-coding models only.
 Original databases with all models now have `_all.db` as a suffix.
-
-And that's it! Your databases are now ready for use with PrediXcan and
-MetaXcan.
 

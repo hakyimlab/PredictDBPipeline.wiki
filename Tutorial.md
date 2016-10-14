@@ -109,12 +109,15 @@ and concatenate them together, so you have one results file, one weights
 file, etc. Then it will take each of these files and create a sqlite
 database containing each of the different tables. One exception to this
 is the covariance file, which will exist as its own gzipped text file.
+Immediately after creating the first database, this script calls upon
+another to produce another database with slightly altered schema and
+doesn't contain any linear models which didn't reach significance at
+FDR < .05 and has protein-coding genes only.  This filtered db is the
+file to use with PrediXcan and MetaXcans/
 
-The sqlite database and the covariance file will exist in the
+The sqlite databases and the covariance file will exist in the
 directories `data/output/dbs/` and `data/output/allCovariances/` 
 respectively.
-
-TODO: Explain filtering on significance step.
 
 #### Specifying your own parameters
 
