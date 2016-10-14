@@ -45,7 +45,8 @@ placed in the directory `data/input/annotations/snp_annotation/`.
 All of the parameters for building the models are specified in
 `joblogs/example/model_parameters.py`, so there's very little work for
 you to do.  Before proceeding though, you may have to change
-file permissions of all scripts to make them executable.
+file permissions of all scripts to make them executable (chmod +x 
+joblogs/example/* script/*).
 
 From the `example/` directory run:
 
@@ -53,10 +54,10 @@ From the `example/` directory run:
 python preprocess_example.py
 ```
 
-Please note that this python script, as well as all other python scripts
-in this pipeline use python 2.7.9. You will also likely have to load an
-R module (version 3.1.0) if you do not have that in your environment by
-default.
+**NB**: Please note that this python script, as well as all other python
+scripts in this pipeline use python 2.7.9. You will also likely have to
+load an R module (version 3.1.0) if you do not have that in your
+environment by default.
 
 `preprocess_example.py` will take care of all tasks related to splitting
 up the training data and preparing it for the machine learning step of

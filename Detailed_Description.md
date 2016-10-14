@@ -183,7 +183,7 @@ It is recommended for reproducibility purposes that you create a new
 subdirectory within the joblogs directory everytime you want to run
 the pipeline with a different set of studies or different parameters.
 Some template code is available in the joblogs/example directory for
-how to set up and control a new job.  
+how to set up and control a new job.
 
 #### Setup
 
@@ -320,7 +320,10 @@ where:
     of a gene which may impact expression of that gene
 
 As each one of these jobs can take sometime to finish, so you should
-submit these all as jobs to a cluster so they can run concurrently.
+submit these all as jobs to a cluster so they can run concurrently. The
+scripts `example/train_models.py`, `example/model_parameters.py`, and
+`example/train_model_by_chr.pbs` give a way to automatically set up
+a for loop to submit all jobs.
 
 Once all of the jobs are finished, inspect the standard out and standard
 error files to check for any funny business.  If successful, the stdout
@@ -331,28 +334,42 @@ that chromosome.
 
 #### Putting everything together
 
-Edit the script `assemble_tissue_models.py` so that the variable
-`tissues` is a list which holds the tissue identifier for each model you
-are building.
-
-Also edit the script `generate_db_job.pbs` to make sure all the
-stdout, stderr files and working directory for the script are correct.
-
-Running the script `assemble_tissue_models.py` will then take all of the
-files produced by the many cluster and concatenate all the separate
-chromosome files together.  The step of this script submits another
-cluster job to create the sqlite databases.
-
-#### Filtering out non-significant results/protein-coding only
-
-Once the databases are created, go to the scripts directory, enter an
-interactive R session and run the following:
-
+Training these models by chromosome produces a lot of files, so now
+we'll want to put the append the files that are split by chromosome to
+one another. For each study, run
 ```
-> source("filter_on_significance.R")
-> filter_on_qval()
+scripts/make_all_results.sh $study $all_results_file $alpha $snpset
+scripts/make_all_betas.sh $study $all_betas_file $alpha $snpset
+scripts/make_all_logs.sh $study $all_logs_file
+scripts/make_all_covariances.sh $study $all_covariances_file $alpha $snpset
 ```
+where `$study` is the identifier you are using for the study,
+`$all_results_file` is the path to the output results file, $alpha is
+the alpha value used for glmnet, $snpset is the snpset used for the
+genotype data, `$all_betas_file` is the path to the output betas
+file, `$all_logs_file` is the path to the output logs file, and
+$all_covariances_file is the path to the output covariances file.
 
-This will create databases with significant protein-coding models only.
-Original databases with all models now have `_all.db` as a suffix.
+To put the data in these files into a database, run
+```
+scripts/make_sqlite_db.py --output $output_db --results $all_results_file \
+    --construction $all_logs_file --meta $all_meta_data_file
+```
+where `$output_db` is the path to the output database,
+$all_meta_data_file is the path to the meta data file created in the
+preprocessing step, and all other variables are the same as above.
+
+This step produces a database with all of the prediction models produced
+by glmnet, but many of them are not significant at FDR < 0.05, and 
+unless you took some steps yourself, many of them will be models for 
+non-coding genes.  To account for this, run 
+```
+scripts/filter_on_significance.R $db $gene_annot_RDS $filtered_db
+```
+where `$db` is the path to the sqlite database produced by the last
+script, `$gene_annot_RDS` is the path to the gene annotation RDS object
+produced from the preprocessing step, and `$filtered_db` is the path to
+the output db, this time filtered on significance and includes models
+for protein coding genes only.
+
 
